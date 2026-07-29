@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Loader2, RefreshCw } from "lucide-react";
+
+const OTP_LEN      = 6;
+const RESEND_DELAY = 60;
+
+interface Props {
+  email:     string;
+  onSuccess: (resetToken: string) => void;
+  onBack:    () => void;
+}
+
+export function OtpVerifyForm({ email, onSuccess, onBack }: Props) {
+  const [digits,      setDigits]      = useState<string[]>(Array(OTP_LEN).fill(""));
+  const [isLoading,   setIsLoading]   = useState(false);
+  const [cooldown,    setCooldown]    = useState(RESEND_DELAY);
+  const [error,       setError]       = useState<string | null>(null);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setInterval(() => setCooldown((p) => (p <= 1 ? (clearInterval(t), 0) : p - 1)), 1000);
+    return () => clearInterval(t);
+  }, [cooldown]);
+
+  function handleChange(i: number, val: string) {
+    if (!/^\d*$/.test(val)) return;
+    const next = [...digits];
+    next[i] = val.slice(-1);
+    setDigits(next);
+    setError(null);
+    if (val && i < OTP_LEN - 1) inputRefs.current[i + 1]?.focus();
+  }
+
+  function handleKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !digits[i] && i > 0) inputRefs.current[i - 1]?.focus();
+  }
+
+  function handlePaste(e: React.ClipboardEvent) {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, OTP_LEN);
+    const next   = Array(OTP_LEN).fill("");
+    pasted.split("").forEach((d, i) => (next[i] = d));
+    setDigits(next);
+    inputRefs.current[Math.min(pasted.length, OTP_LEN - 1)]?.focus();
+  }
+
+  function handleVerify() {
+    const otp = digits.join("");
+    if (otp.length < OTP_LEN) { setError(`Entrez les ${OTP_LEN} chiffres.`); return; }
+    setIsLoading(true);
+    // Simulation statique — token fictif
+    setTimeout(() => { setIsLoading(false); onSuccess("static-reset-token"); }, 800);
+  }
+
+  function handleResend() {
+    if (cooldown > 0) return;
+    setDigits(Array(OTP_LEN).fill(""));
+    setCooldown(RESEND_DELAY);
+  }
+
+  return (
+    <div className="space-y-6">
+      <p className="text-center text-sm text-slate-600">
+        Code à {OTP_LEN} chiffres envoyé à{" "}
+        <span className="font-bold text-slate-900">{email}</span>
+      </p>
+
+      <div className="flex justify-center gap-2.5" onPaste={handlePaste}>
+        {Array.from({ length: OTP_LEN }).map((_, i) => (
+          <input
+            key={i}
+            ref={(el) => { inputRefs.current[i] = el; }}
+            type="text"
+            inputMode="numeric"
+            maxLength={1}
+            value={digits[i]}
+            onChange={(e) => handleChange(i, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(i, e)}
+            disabled={isLoading}
+            className="h-12 w-12 rounded-xl border border-slate-200 bg-white text-center text-xl font-bold text-slate-900
+              focus:outline-none focus:border-[#1f7a45] focus:ring-2 focus:ring-[#1f7a45]/20 transition disabled:opacity-50"
+          />
+        ))}
+      </div>
+
+      {error && (
+        <p className="text-center text-[12px] font-semibold text-rose-600">{error}</p>
+      )}
+
+      <button
+        type="button"
+        disabled={isLoading || digits.join("").length < OTP_LEN}
+        onClick={handleVerify}
+        className="w-full h-11 rounded-xl bg-[#1f7a45] hover:bg-[#14512f] text-white font-bold text-[13px] transition flex items-center justify-center gap-2 disabled:opacity-60"
+      >
+        {isLoading ? <><Loader2 size={14} className="animate-spin" />Vérification…</> : "Vérifier le code"}
+      </button>
+
+      <div className="flex flex-col items-center gap-2 text-sm">
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={cooldown > 0}
+          className="flex items-center gap-1.5 text-[#1f7a45] hover:text-[#14512f] disabled:opacity-40 transition-colors text-[12px] font-semibold"
+        >
+          <RefreshCw size={13} />
+          {cooldown > 0 ? `Renvoyer (${cooldown}s)` : "Renvoyer le code"}
+        </button>
+        <button
+          type="button"
+          onClick={onBack}
+          className="text-slate-400 hover:text-slate-700 underline underline-offset-2 transition-colors text-[12px]"
+        >
+          Modifier l&apos;adresse email
+        </button>
+      </div>
+    </div>
+  );
+}

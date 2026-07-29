@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/* ── Cochons d'Afrik — Design tokens ──────────────────────────────────────── */
+:root {
+  /* Brand greens */
+  --brand-900: #096c20;
+  --brand-800: #14512f;
+  --brand-700: #1a6b3c;
+  --brand-600: #1f7a45;
+  --brand-500: #22913e; /* primary action */
+  --brand-400: #34a853;
+  --brand-300: #6dc17e;
+  --brand-200: #b2ddb9;
+  --brand-100: #e6f4e9;
+  --brand-50:  #f2faf4;
+
+  /* Sidebar */
+  --sidebar-bg:      #0d3320;
+  --sidebar-hover:   #14512f;
+  --sidebar-active:  #1f7a45;
+  --sidebar-text:    #a7cdb0;
+  --sidebar-text-active: #ffffff;
+
+  /* Page backgrounds */
+  --bg-canvas:   #f5f0e8;   /* crème principal */
+  --bg-surface:  #ffffff;   /* cartes blanches */
+  --bg-subtle:   #faf7f2;   /* fond section légèrement crème */
+
+  /* Text */
+  --text-primary:   #111827;
+  --text-secondary: #4b5563;
+  --text-tertiary:  #9ca3af;
+
+  /* Status */
+  --status-success: #16a34a;
+  --status-warning: #d97706;
+  --status-danger:  #dc2626;
+  --status-info:    #2563eb;
+
+  /* Borders */
+  --border:       #e5e7eb;
+  --border-light: #f3f0ea;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans, Arial, Helvetica, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar discrète ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar        { width: 4px; height: 4px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: #d1d5db; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
